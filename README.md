@@ -30,14 +30,3 @@ O esquema encontra-se na **3ª Forma Normal (3FN)**:
 3. **3ª Forma Normal (3FN)**: não há dependências transitivas entre atributos não-chave. Dados cadastrais de usuários (`nome`, `email`, `tipo`) e de salas (`nome`, `capacidade`) ficam isolados em suas próprias entidades, sendo referenciados em `reserva` apenas pelas chaves estrangeiras `id_usuario` e `id_sala`.
 
 ---
-
-## 3. Teste de Concorrência (Sessões Simultâneas)
-
-Para validar o isolamento e o bloqueio de conflitos em acessos simultâneos, foram abertos **dois terminais `psql`** conectados ao banco `reservas` executando transações concorrentes para o mesmo horário (`[2026-12-20 10:00, 2026-12-20 12:00)`) na mesma sala (`id_sala = 1`):
-
-### Terminal 1 (Inicia a transação sem confirmar)
-```sql
-BEGIN;
-INSERT INTO reserva (id_usuario, id_sala, periodo)
-VALUES (1, 1, '[2026-12-20 10:00, 2026-12-20 12:00)');
--- Saída: INSERT 0 1 (transação permanece aberta aguardando COMMIT)
