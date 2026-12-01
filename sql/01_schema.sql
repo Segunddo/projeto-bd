@@ -17,7 +17,7 @@ CREATE TABLE sala (
 
 CREATE TABLE recurso (
     id_recurso SERIAL PRIMARY KEY,
-    noem VARCHAR(50) NOT NULL UNIQUE
+    nome VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE sala_recurso (
@@ -32,7 +32,9 @@ CREATE TABLE reserva (
     id_usuario INT NOT NULL REFERENCES usuario(id_usuario) ON DELETE RESTRICT, -- Para que quando apagarem o usuário não perca o histórico de quem usou a sala
     id_sala INT NOT NULL REFERENCES sala(id_sala) ON DELETE RESTRICT,
     periodo TSTZRANGE NOT NULL, -- Pra não ter que por um data_inicio e data_fim
+    qtd_pessoas INT NOT NULL CHECK (qtd_pessoas > 0),
     status status_reserva NOT NULL DEFAULT 'ATIVA',
+    CONSTRAINT periodo_valido CHECK (NOT isempty(periodo) AND NOT lower_inf(periodo) AND NOT upper_inf(periodo) AND lower_inc(periodo) AND NOT upper_inc(periodo)),
     CONSTRAINT sem_conflito EXCLUDE USING gist (
         id_sala WITH =, -- Verifica se o ID é igual
         periodo WITH && -- Verifica se o período do intervalo bate
@@ -41,7 +43,7 @@ CREATE TABLE reserva (
 
 CREATE TABLE log_reserva (
     id_log SERIAL PRIMARY KEY,
-    id_reserva INT NOT NULL REFERENCES reserva(id_reserva) ON DELETE CASCADE,
+    id_reserva INT NOT NULL REFERENCES reserva(id_reserva) ON DELETE RESTRICT,
     acao VARCHAR(20) NOT NULL,
     data_hora TIMESTAMPTZ DEFAULT NOW()
 );
