@@ -14,6 +14,7 @@ AFTER INSERT OR UPDATE ON reserva
 FOR EACH ROW
 EXECUTE FUNCTION fn_log_reserva();
 
+------------------------------------------------------------------------------------------
 
 CREATE OR REPLACE FUNCTION fn_limite_reservas()
 RETURNS TRIGGER AS $$
@@ -35,6 +36,7 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+
 
 CREATE TRIGGER trg_limite_reservas
 BEFORE INSERT ON reserva

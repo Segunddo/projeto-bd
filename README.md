@@ -30,3 +30,17 @@ O esquema encontra-se na **3ª Forma Normal (3FN)**:
 3. **3ª Forma Normal (3FN)**: não há dependências transitivas entre atributos não-chave. Dados cadastrais de usuários (`nome`, `email`, `tipo`) e de salas (`nome`, `capacidade`) ficam isolados em suas próprias entidades, sendo referenciados em `reserva` apenas pelas chaves estrangeiras `id_usuario` e `id_sala`.
 
 ---
+
+## 3. API, Views e Segurança (`sql/03_functions.sql`, `04_views_indexes.sql` e `security.sql`)
+
+* **Funções da API (`SECURITY DEFINER`)**:
+  * `criar_reserva(...)`: valida datas futuras e encapsula o `INSERT`, traduzindo violações de constraints (`exclusion_violation`, `check_violation`, `foreign_key_violation`) em mensagens amigáveis.
+  * `cancelar_reserva(id_reserva, id_usuario)`: permite o cancelamento apenas pelo titular da reserva e antes do início do horário agendado.
+  * `taxa_ocupacao(id_sala, mes)` e `atualizar_ocupacao()`: calculam o percentual mensal de uso da sala (base de 14h/dia) e atualizam a view materializada.
+* **Views e Relatórios**:
+  * `v_agenda_dia` e `v_reservas_usuario`: simplificam consultas de horários ativos e histórico por usuário.
+  * `mv_ocupacao_mensal`: *Materialized View* agregando total de reservas e horas ocupadas por sala/mês.
+* **Controle de Acesso (`security.sql`)**:
+  * Criação do papel restrito `app_user` com acesso direto revogado nas tabelas físicas (`REVOKE ALL`) e permissão concedida apenas para leitura nas views (`GRANT SELECT`) e execução das funções (`GRANT EXECUTE`).
+
+---

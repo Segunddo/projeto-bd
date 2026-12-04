@@ -72,12 +72,6 @@ AS $$
       AND lower(periodo) <  (date_trunc('month', p_mes::timestamp) + INTERVAL '1 month') AT TIME ZONE 'America/Fortaleza';
 $$;
 
---Atualiza taxa de ocupacao--
-
-CREATE OR REPLACE FUNCTION atualizar_ocupacao() RETURNS VOID
-LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp
-AS 'REFRESH MATERIALIZED VIEW mv_ocupacao_mensal';
-
 --VIEWS--
 
 CREATE VIEW v_agenda_dia AS
@@ -103,3 +97,9 @@ FROM reserva r
 JOIN sala s ON s.id_sala = r.id_sala
 WHERE r.status = 'ATIVA'
 GROUP BY s.id_sala, s.nome, 3;
+
+--Atualiza taxa de ocupacao--
+
+CREATE OR REPLACE FUNCTION atualizar_ocupacao() RETURNS VOID
+LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp
+AS 'REFRESH MATERIALIZED VIEW mv_ocupacao_mensal';
